@@ -1,0 +1,32 @@
+[
+  { "id": 1, "text": "Provide the application APP-ID", "type": "text", "next": 2 },
+  { "id": 2, "text": "What is the application name?", "type": "text", "next": 3 },
+  { "id": 3, "text": "What is the application Owner name?", "type": "text", "next": 4 },
+  { "id": 4, "text": "What is the Line of Business(LOB)?", "type": "text", "next": 5 },
+
+  { "id": 5, "text": "Where is the application hosted?", "type": "choice",
+    "options": ["NYL AWS cloud", "Hosted by vendor", "On Prem (NYL Datacenter)"],
+    "next": 6
+  },
+
+  { "id": 6, "text": "Who are the users?", "type": "multi",
+    "options": ["Employees", "Consultants", "Agents", "Agent Staff", "Third party users", "Clients/Customers"],
+    "next": 7
+  },
+
+  { "id": 7, "text": "What protocol does the app support?", "type": "choice",
+    "options": ["SAML", "OAuth/OIDC", "Header-based integration"],
+    "next": 8
+  },
+
+  { "id": 8, "text": "Is the application internet accessible?", "type": "choice",
+    "options": ["Yes", "No"],
+    "next": 9
+  },
+
+  { "id": 9, "text": "Any special requirements?", "type": "text", "next": 10 },
+
+  { "id": 10, "text": "Thank you for your details.", "type": "text", "next": null }
+
+
+]

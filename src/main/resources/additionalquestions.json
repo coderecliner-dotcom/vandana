@@ -1,0 +1,56 @@
+[
+  {
+    "id": 900,
+    "text": "Based on your responses, you are eligible for onboarding this application via self-service in non-production. Please confirm you wish to proceed.",
+    "type": "choice",
+    "options": ["Yes", "No"],
+    "next": 101
+  },
+  {
+    "id": 101,
+    "text": "Please select one option below for metadata file.",
+    "type": "choice",
+    "options": [
+      "Metadata file - please upload metadata file",
+      "SP Entity ID and ACS URL",
+      "Metadata URL"
+    ],
+    "next": null
+  },
+  {
+    "id": 102,
+    "text": "Please upload the metadata file.",
+    "type": "file",
+    "next": 103
+  },
+  {
+    "id": 105,
+    "text": "Enter SP Entity ID",
+    "type": "text",
+    "next": 106
+  },
+  {
+    "id": 106,
+    "text": "Enter ACS URL",
+    "type": "text",
+    "next": 103
+  },
+  {
+    "id": 107,
+    "text": "Enter Metadata URL",
+    "type": "text",
+    "next": 103
+  },
+  {
+    "id": 103,
+    "text": "Provide LDAP Group Authorization",
+    "type": "text",
+    "next": 104
+  },
+  {
+    "id": 104,
+    "text": "What is SAML Subject (unique identifier)?",
+    "type": "text",
+    "next": null
+  }
+]

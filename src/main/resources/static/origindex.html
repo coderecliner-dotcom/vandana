@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Application Onboarding Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f5f7fb;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.container {
+  width: 95%;
+  height: 90vh;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  display: flex;
+  overflow: hidden;
+}
+.chat-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e5e7eb;
+}
+.form-panel {
+  flex: 0 0 380px;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+}
+.chat-header {
+  background: #1e3a8a;
+  color: white;
+  padding: 14px 18px;
+  font-weight: bold;
+}
+.messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  background: #f9fafb;
+}
+.msg {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.bot { background: #e0e7ff; align-self: flex-start; }
+.user { background: #d1fae5; align-self: flex-end; margin-left: auto; }
+.chat-input {
+  display: flex;
+  padding: 12px;
+  border-top: 1px solid #e5e7eb;
+  gap: 8px;
+}
+.chat-input input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  outline: none;
+}
+.chat-input .send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.chat-input .send-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: white;
+}
+.chat-input .send-btn:hover {
+  background: #1d4ed8;
+}
+.form-header {
+  background: #0f172a;
+  color: white;
+  padding: 14px 18px;
+  font-weight: bold;
+}
+.form-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: #ffffff;
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.field label {
+  font-size: 13px;
+  color: #374151;
+}
+.field input, .field textarea {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  background-color: #e5e7eb; /* Greyed out initially */
+}
+.form-footer {
+  padding: 14px 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn-secondary {
+  background: #e5e7eb;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-primary {
+  background: #16a34a;
+  border: none;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.options-wrapper button.selected {
+  background-color: #2563eb;
+  color: white;
+}
+.options-wrapper button {
+  margin-right: 8px;
+  margin-bottom: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  cursor: pointer;
+  background: #f3f4f6;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <!-- LEFT: CHAT PANEL -->
+    <div class="chat-panel">
+        <div class="chat-header">Application Onboarding Chatbot</div>
+        <div class="messages" id="messages">
+            <div class="msg bot">
+                <strong>Welcome!</strong><br><br>
+
+                <strong>How it works:</strong><br>
+                1. Common fields are shown iniially.<br>
+                2. Review and validate all fields before submitting.<br><br>
+                If you need to fix typos, you can also edit the attributes manually using the table. Hit submit to
+                create/update the details when you are ready.
+            </div>
+
+            <div class="chat-input" style="border-top:none; padding-left:0; padding-right:0; margin-bottom:16px;">
+                <input id="chatInput" placeholder="Type your text..."/>
+                <button class="send-btn" onclick="sendTextAnswer()" aria-label="Send">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: FORM -->
+    <div class="form-panel">
+        <div class="form-header">Attributes</div>
+        <div class="form-body">
+            <div class="field">
+                <label>APP-ID</label>
+                <input id="appId" placeholder="Enter APP-ID" readonly/>
+            </div>
+            <div class="field">
+                <label>Application Name</label>
+                <input id="appName" placeholder="Enter Application Name" readonly/>
+            </div>
+            <div class="field">
+                <label>Application Hosted</label>
+                <input id="appHosted" placeholder="Application Hosted" readonly/>
+            </div>
+            <div class="field">
+                <label>Users</label>
+                <input id="appType" placeholder="Users" readonly/>
+            </div>
+            <div class="field">
+                <label>Protocol Application Supported</label>
+                <input id="protocol" placeholder="Protocol" readonly/>
+            </div>
+            <div class="field">
+                <label>Application Internet Accessible</label>
+                <input id="internetAccessible" placeholder="yes/no" readonly/>
+            </div>
+            <div class="field">
+                <label>Any Special Requirements</label>
+                <input id="specialRequirement" placeholder="Special Requirements" readonly/>
+            </div>
+        </div>
+        <div class="form-footer">
+            <button class="btn-secondary" onclick="enableEdit()">Edit</button>
+            <button class="btn-primary" onclick="saveFields()">Save</button>
+            <!--            <button class="btn-secondary" onclick="exportFields()">Export</button>-->
+        </div>
+    </div>
+</div>
+
+<script>
+let currentQuestionId = null;
+let currentQuestionType = 'text';
+let selectedMultiOptions = [];
+// C4E eligibility tracking
+let hostedAnswer = '';
+let usersAnswer = [];
+let protocolAnswer = '';
+let internetAccessibleAnswer = '';
+let specialRequirementsAnswer = '';
+let eligibilityShown = false;
+
+
+// Show message in chat
+function addMessage(text, type) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${type}`;
+  msg.textContent = text;
+  const messages = document.getElementById('messages');
+  const chatInput = messages.querySelector('.chat-input');
+  messages.insertBefore(msg, chatInput);
+  msg.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Send answer to backend and update right-side fields
+function sendAnswer(answer) {
+ if (Array.isArray(answer)) {
+    addMessage(answer.join(', '), 'user');
+    if (currentQuestionId === 4) {
+      document.getElementById('appType').value = answer.join(', ');
+      usersAnswer = answer.map(v => v.toLowerCase().trim()); // update usersAnswer
+    }
+}
+ else {
+    addMessage(answer, 'user');
+    switch(currentQuestionId) {
+      case 1: document.getElementById('appId').value = answer; break;
+      case 2: document.getElementById('appName').value = answer; break;
+     case 3:
+  document.getElementById('appHosted').value = answer;
+  hostedAnswer = answer.toLowerCase().trim();
+  break;
+
+case 4:
+  document.getElementById('appType').value = Array.isArray(answer) ? answer.join(', ') : answer;
+  usersAnswer = Array.isArray(answer)
+      ? answer.map(v => v.toLowerCase().trim())
+      : [answer.toLowerCase().trim()];
+  break;
+
+case 5:
+  document.getElementById('protocol').value = answer;
+  protocolAnswer = answer.toLowerCase().trim();
+  break;
+  case 6:
+  document.getElementById('internetAccessible').value = answer;
+  internetAccessibleAnswer = answer.toLowerCase().trim();
+  break;
+
+  case 7:
+    document.getElementById('specialRequirement').value = answer;
+    specialRequirementsAnswer = answer.toLowerCase().trim();
+    break;
+    }
+  }
+
+  const wrapper = document.querySelector('.options-wrapper');
+  if (wrapper) wrapper.remove();
+
+  fetch('/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answer })
+  })
+    .then(res => res.json())
+    .then(data => renderQuestion(data))
+    .catch(err => {
+      console.error("Chat POST failed:", err);
+      addMessage("Something went wrong. Please try again.", "bot");
+    });
+}
+
+// Send text input
+function sendTextAnswer() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  sendAnswer(text);
+  input.value = '';
+}
+
+// Render left side questions
+function renderQuestion(data) {
+  if (!data || !data.type) return;
+  currentQuestionId = data.questionId;
+  currentQuestionType = data.type;
+  selectedMultiOptions = [];
+
+  const messages = document.getElementById('messages');
+
+  if (data.type === 'text') {
+    addMessage(data.question, 'bot');
+    document.getElementById('chatInput').disabled = false;
+  }
+
+  else if (data.type === 'choice') {
+    addMessage(data.question, 'bot');
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'options-wrapper';
+
+    // ✅ SPECIAL LOGIC ONLY FOR QUESTION 9
+    if (currentQuestionId === 9) {
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+
+        btn.onclick = () => {
+          if (opt.toLowerCase() === 'no') {
+            sendAnswer('No');
+          } else {
+            // YES → show textbox
+            wrapper.innerHTML = '';
+
+            const textarea = document.createElement('textarea');
+            textarea.placeholder = 'Please describe special requirements...';
+            textarea.style.width = '100%';
+            textarea.style.minHeight = '60px';
+            textarea.style.padding = '8px';
+            textarea.style.borderRadius = '8px';
+            textarea.style.border = '1px solid #d1d5db';
+
+            const submitBtn = document.createElement('button');
+            submitBtn.textContent = 'Submit';
+            submitBtn.style.marginTop = '8px';
+            submitBtn.style.padding = '6px 12px';
+            submitBtn.style.borderRadius = '6px';
+            submitBtn.style.border = 'none';
+            submitBtn.style.background = '#2563eb';
+            submitBtn.style.color = 'white';
+            submitBtn.style.cursor = 'pointer';
+
+            submitBtn.onclick = () => {
+              if (textarea.value.trim()) {
+                sendAnswer(textarea.value.trim());
+              }
+            };
+
+            wrapper.appendChild(textarea);
+            wrapper.appendChild(submitBtn);
+          }
+        };
+
+        wrapper.appendChild(btn);
+      });
+    } else {
+      // normal choice behavior (unchanged)
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => sendAnswer(opt);
+        wrapper.appendChild(btn);
+      });
+    }
+
+    const chatInput = messages.querySelector('.chat-input');
+    messages.insertBefore(wrapper, chatInput);
+    document.getElementById('chatInput').disabled = true;
+  }
+
+  else if (data.type === 'multi') {
+    addMessage(data.question, 'bot');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'options-wrapper';
+
+    data.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (!selectedMultiOptions.includes(opt)) {
+          selectedMultiOptions.push(opt);
+          btn.classList.add('selected');
+        } else {
+          selectedMultiOptions = selectedMultiOptions.filter(v => v !== opt);
+          btn.classList.remove('selected');
+        }
+      };
+      wrapper.appendChild(btn);
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.textContent = 'Submit Selection';
+    submitBtn.style.display = 'block';
+    submitBtn.style.marginTop = '8px';
+    submitBtn.style.backgroundColor = '#2563eb';
+    submitBtn.style.color = 'white';
+    submitBtn.style.border = 'none';
+    submitBtn.style.padding = '6px 12px';
+    submitBtn.style.borderRadius = '6px';
+    submitBtn.style.cursor = 'pointer';
+    submitBtn.onclick = () => {
+      if (selectedMultiOptions.length) sendAnswer(selectedMultiOptions);
+    };
+    wrapper.appendChild(submitBtn);
+
+    const chatInput = messages.querySelector('.chat-input');
+    messages.insertBefore(wrapper, chatInput);
+    document.getElementById('chatInput').disabled = true;
+  }
+
+else if (data.type === 'end') {
+    // First show the final thank you message
+    addMessage(data.text, 'bot');
+
+    // Now check C4E eligibility
+    const hostedOk = hostedAnswer === 'hosted by vendor';
+    const usersOk = usersAnswer.includes('employees') || usersAnswer.includes('consultants');
+    const protocolOk = protocolAnswer === 'saml' || protocolAnswer === 'oauth/oidc';
+
+    const hostedOthers = hostedAnswer.toLowerCase() === 'nyl aws cloud' || hostedAnswer.toLowerCase() === 'on prem (nyl datacenter)';
+  const protocolOthers = protocolAnswer.toLowerCase() === 'header-based integration' || protocolAnswer.toLowerCase() === 'oauth/oidc';
+  const notInternetAccessible = internetAccessibleAnswer.toLowerCase() === 'no'
+  const notSpecialRequirement = specialRequirementsAnswer.toLowerCase() === 'no'
+
+
+    if (hostedOk && usersOk && protocolOk ) {
+        addMessage(
+            "Based on your responses, you are eligible for C4E. Please provide following details to continue.",
+            "bot"
+        );
+        eligibilityShown = true;
+    } else if(hostedOthers && protocolOthers && usersOk && notInternetAccessible && notSpecialRequirement){
+  addMessage(
+      "Based on your response, you are eligible for C4E. Please provide following details to continue.",
+      "bot"
+    );
+    eligibilityShown = true;
+  } else{
+  addMessage(
+      "Based on your response, this is a complex integration and it is not eligible for C4E.Please contact ET_Onboarding@test.com.",
+      "bot"
+    );
+    eligibilityShown = true;
+  }
+
+    document.getElementById('chatInput').disabled = true;
+}
+
+}
+
+// Enable right-side editing
+function enableEdit() {
+    const fields = document.querySelectorAll('.form-body input');
+    fields.forEach(input => {
+        input.readOnly = false;
+        input.style.backgroundColor = 'white';
+    });
+}
+
+// Save fields and revert read-only + gray
+function saveFields() {
+    const fields = document.querySelectorAll('.form-body input');
+    fields.forEach(input => {
+        input.readOnly = true;
+        input.style.backgroundColor = '#e5e7eb';
+    });
+
+   // const fields = document.querySelectorAll('.form-body input');
+    let content = '';
+    fields.forEach(input => {
+        const label = input.previousElementSibling.textContent;
+        content += `${label}: ${input.value}\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'application_details.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+
+    // Reset both sides
+    resetForm();
+}
+
+// Reset both left and right panels
+function resetForm() {
+    // Reset right-side fields
+    const fields = document.querySelectorAll('.form-body input, .form-body textarea');
+    fields.forEach(input => {
+        input.value = '';
+        input.readOnly = true;
+        input.style.backgroundColor = '#e5e7eb'; // gray out
+    });
+
+    // Reset left-side chat panel
+    const messages = document.getElementById('messages');
+    messages.innerHTML = `
+        <div class="msg bot">
+            <strong>Welcome!</strong><br><br>
+            <strong>How it works:</strong><br>
+            1. Common fields are shown iniially.<br>
+            2. Review and validate all fields before submitting.<br><br>
+            If you need to fix typos, you can also edit the attributes manually using the table. Hit submit to
+            create/update the details when you are ready.
+        </div>
+        <div class="chat-input" style="border-top:none; padding-left:0; padding-right:0; margin-bottom:16px;">
+            <input id="chatInput" placeholder="Type your text..."/>
+            <button class="send-btn" onclick="sendTextAnswer()" aria-label="Send">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+            </button>
+        </div>
+    `;
+
+    // Reset tracking variables
+    currentQuestionId = null;
+    currentQuestionType = 'text';
+    selectedMultiOptions = [];
+
+    // Fetch the first question explicitly with questionId = 1
+    fetch('/chat/current?questionId=1')
+        .then(res => res.json())
+        .then(data => renderQuestion(data))
+        .catch(err => console.error("Failed to load current question:", err));
+}
+
+
+// Export all right-side fields as text and reset both sides
+function exportFields() {
+    /*const fields = document.querySelectorAll('.form-body input');
+    let content = '';
+    fields.forEach(input => {
+        const label = input.previousElementSibling.textContent;
+        content += `${label}: ${input.value}\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'application_details.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+
+    // Reset both sides
+    resetForm(); */
+}
+
+// Load first question
+window.addEventListener('load', () => {
+  fetch('/chat/current')
+    .then(res => res.json())
+    .then(data => renderQuestion(data))
+    .catch(err => console.error(err));
+});
+
+</script>
+</body>
+</html>
